@@ -3,8 +3,18 @@ import { useRouter } from "next/navigation";
 import { useEffect,useState, type FormEvent } from "react";
 import { BrandMark } from "@/components/brand";
 import {AVATARS,avatarId} from "@/lib/avatars";
+type RoomJoinSettings={pin:string;randomNames:boolean;acceptingPlayers:boolean};
 export default function Play() {
- const [pin,setPin]=useState("");const[nickname,setNickname]=useState("");const[avatar,setAvatar]=useState("spark");const[ownedAvatars,setOwnedAvatars]=useState<string[]>(AVATARS.filter(a=>a.price===0).map(a=>a.id));const[error,setError]=useState("");const[busy,setBusy]=useState(false),[randomNames,setRandomNames]=useState(false),[roomOpen,setRoomOpen]=useState(true);const router=useRouter();
+ const [pin,setPin]=useState("");const[nickname,setNickname]=useState("");const[avatar,setAvatar]=useState("spark");const[ownedAvatars,setOwnedAvatars]=useState<string[]>(AVATARS.filter(a=>a.price===0).map(a=>a.id));const[error,setError]=useState("");const[busy,setBusy]=useState(false);const [roomSettings,setRoomSettings]=useState<RoomJoinSettings|null>(null);const router=useRouter();
+ const currentSettings=roomSettings?.pin===pin?roomSettings:null;
+ const randomNames=currentSettings?.randomNames??false;
+ // Settings are a convenience; when unavailable the join endpoint decides.
+ const roomOpen=currentSettings?.acceptingPlayers??true;
+ function changePin(next:string){
+  if(next===pin)return;
+  setRoomSettings(null);
+  setPin(next);
+ }
  useEffect(()=>{
   void fetch("/api/avatars",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
    if(j?.avatars){setOwnedAvatars(j.avatars.filter((x:{unlocked:boolean})=>x.unlocked).map((x:{id:string})=>x.id));if(j.equipped)setAvatar(j.equipped)}
@@ -12,10 +22,14 @@ export default function Play() {
  },[]);
  useEffect(()=>{const candidate=new URLSearchParams(window.location.search).get("pin");if(candidate&&/^\d{6}$/.test(candidate))setPin(candidate)},[]);
  useEffect(()=>{
-  if(pin.length!==6){setRandomNames(false);setRoomOpen(true);return}
+  if(pin.length!==6)return;
   let alive=true;
   void fetch("/api/rooms/"+pin+"/settings",{cache:"no-store"})
-   .then(r=>r.ok?r.json():null).then(j=>{if(alive&&j){setRandomNames(j.randomNames===true);setRoomOpen(j.acceptingPlayers===true)}}).catch(()=>{});
+   .then(r=>r.ok?r.json():null).then(j=>{
+    if(alive&&typeof j?.randomNames==="boolean"&&typeof j?.acceptingPlayers==="boolean"){
+     setRoomSettings({pin,randomNames:j.randomNames,acceptingPlayers:j.acceptingPlayers});
+    }
+   }).catch(()=>{});
   return()=>{alive=false};
  },[pin]);
  async function join(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");try{
@@ -45,7 +59,7 @@ export default function Play() {
    <p className="zk-join-lead">Get a six-digit PIN from your teacher, then jump in!</p>
    <form onSubmit={join} className="entry-form zk-join-form">
     <label htmlFor="game-pin">1 · Enter game PIN</label>
-    <input id="game-pin" className="pin-input" autoComplete="off" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="123456" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,""))} required/>
+    <input id="game-pin" className="pin-input" autoComplete="off" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="123456" value={pin} onChange={e=>changePin(e.target.value.replace(/\D/g,""))} required/>
     <label htmlFor="nickname">2 · Pick your name</label>
     <input id="nickname" className="name-input" autoComplete="nickname" maxLength={24} minLength={randomNames?0:2} disabled={randomNames} required={!randomNames} placeholder={randomNames?"Your teacher chooses random names":"Your game nickname"} value={nickname} onChange={e=>setNickname(e.target.value)}/>
     <details className="zk-simple-advanced zk-avatar-options">

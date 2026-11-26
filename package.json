@@ -32,7 +32,7 @@
     "test:game-ui": "node scripts/verify-gameplay-ui-polish.cjs"
   },
   "dependencies": {
-    "next": "15.5.28",
+    "next": "15.5.29",
     "react": "19.1.10",
     "react-dom": "19.1.10",
     "@neondatabase/serverless": "1.0.2",

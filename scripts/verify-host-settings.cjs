@@ -11,6 +11,10 @@ ok(join.includes("avatarId(body.avatar)"),"Avatar choice retained");
 ok(read("migrations/016_room_capacity.sql").includes("INSERT INTO players"),"Nickname conflict cannot override existing player");
 ok(play.includes('randomNames?"Your teacher chooses random names"'),"UI explains generated nicknames in student-friendly language");
 ok(play.includes("!roomOpen"),"Closed room cannot be joined by UI");
+ok(play.includes("roomSettings?.pin===pin?roomSettings:null")&&play.includes("setRoomSettings({pin,"),"A settings result applies only to the PIN it describes");
+ok(play.includes("setRoomSettings(null);")&&play.includes("changePin(e.target.value"),"Replacing a PIN immediately drops settings from the previous entry");
+ok(play.includes("currentSettings?.randomNames??false")&&play.includes("currentSettings?.acceptingPlayers??true"),"When current PIN settings are unavailable, collect a name and let the join server validate");
+
 ok(options.includes('randomNames:!!rows[0].random_player_names')&&options.includes("acceptingPlayers:"),"Public join settings contain no answers or tokens");
 const compiled=ts.transpileModule(options,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 let status="playing",late=true;const store={db:()=>async()=>[{status,allow_late_joining:late,random_player_names:true}],bad:(m,s=400)=>Response.json({error:m},{status:s})};
