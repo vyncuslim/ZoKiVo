@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "origin": "https://zokivo.xyz",
+  "providerCandidate": "https://vynalthai.com",
+  "enabled": false,
+  "requirements": {
+    "independentHttpOnlySecureCookie": true,
+    "explicitConsent": true,
+    "independentRevocation": true,
+    "existingAccountBinding": true,
+    "nativeDbscProofRequiredForProtectedStatus": true,
+    "allowFingerprinting": false,
+    "allowSilentEnrollment": false,
+    "allowUnverifiedFallback": false
+  },
+  "status": "POLICY_ONLY_NOT_IMPLEMENTED"
+}
