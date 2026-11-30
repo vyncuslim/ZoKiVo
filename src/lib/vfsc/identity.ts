@@ -1,15 +1,15 @@
-// Server-side only; not called by existing login or callback routes.
+// Server-side research only; no existing login or callback route calls this module.
 import type { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { config, isRecovering } from '../mother-auth';
 import { verifyApplicationAdmission } from '../../../research/vfsc/application-admission.mjs';
+import { createMotherSessionReader, type MotherSessionSource } from '../../../research/vfsc/session-state.mjs';
 
-type SessionScope = Readonly<{ accountId: string; sessionId: string }>;
-export async function verifyZoKivoAdmission(request: NextRequest, isSessionActive: (scope: SessionScope) => Promise<boolean>) {
+export async function verifyZoKivoAdmission(request: NextRequest, mother: MotherSessionSource) {
   const { base, apikey } = config();
+  const isSessionActive = createMotherSessionReader({ ...mother, issuer: base + '/auth/v1' });
   return verifyApplicationAdmission({
-    request, site: 'https://zokivo.xyz', baseUrl: base,
-    isSessionActive,
+    request, site: 'https://zokivo.xyz', baseUrl: base, isSessionActive,
     loadAuth: async () => {
       const { auth } = createClient(base, apikey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
       return {
