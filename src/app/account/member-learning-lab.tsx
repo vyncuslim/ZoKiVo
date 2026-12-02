@@ -1,0 +1,10 @@
+"use client";
+import {useEffect,useState} from "react";
+type Plan={topic:number;minutes:number;activity:string};
+export function MemberLearningLab(){
+ const [active,setActive]=useState(false),[minutes,setMinutes]=useState(30),[topics,setTopics]=useState(3),[plan,setPlan]=useState<Plan[]>([]),[recap,setRecap]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ useEffect(()=>{const controller=new AbortController();void fetch("/api/vfc2032/learning-plan",{cache:"no-store",signal:controller.signal}).then(async r=>{const j=await r.json();if(!controller.signal.aborted)setActive(r.ok&&j.active===true)}).catch(()=>{});return()=>controller.abort()},[]);
+ async function create(){setBusy(true);setError("");setPlan([]);try{const r=await fetch("/api/vfc2032/learning-plan?minutes="+minutes+"&topics="+topics,{cache:"no-store"}),j=await r.json();if(!r.ok){if(r.status===403)setActive(false);throw Error(j.error||"Learning lab unavailable")}if(j.active!==true||!Array.isArray(j.plan))throw Error("Learning lab unavailable");setPlan(j.plan);setRecap(j.recap)}catch(e){setError(e instanceof Error?e.message:"Learning lab unavailable")}finally{setBusy(false)}}
+ if(!active)return null;
+ return <section className="auth-account-profile" style={{display:"block",marginTop:20}}><h2>VFC2032 Learning Lab</h2><p>Build a study session using active recall and revision. No extra AI usage is required.</p><form onSubmit={e=>{e.preventDefault();void create()}}><label>Study time (minutes) <input type="number" min={15} max={120} value={minutes} onChange={e=>setMinutes(Number(e.target.value))}/></label><label>Number of topics <input type="number" min={1} max={8} value={topics} onChange={e=>setTopics(Number(e.target.value))}/></label><button type="submit" className="button button-dark" disabled={busy}>{busy?"Preparing…":"Build study plan"}</button></form>{error&&<p role="alert">{error}</p>}{plan.length>0&&<><ol>{plan.map(p=><li key={p.topic}>Topic {p.topic}: {p.minutes} min · {p.activity}</li>)}</ol><p>Final review: {recap} min.</p></>}<a href="https://vynalthai.com/en/founders-circle/benefits">VFC2032 member benefits</a></section>
+}

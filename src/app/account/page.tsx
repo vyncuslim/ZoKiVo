@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useEffect,useState} from "react";
+import {MemberLearningLab} from "./member-learning-lab";
 type User={id:string;email:string;emailVerified:boolean;displayName:string;createdAt:string|null;role:"student"|"teacher";teacherVerified:boolean;canPublishQuizzes:boolean};
 export default function Account(){
  const router=useRouter(),[user,setUser]=useState<User|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[busy,setBusy]=useState(false);
@@ -43,5 +44,6 @@ export default function Account(){
     <div className="auth-account-actions"><Link className="button button-dark" href={user.role==="teacher"?"/teacher":"/games"}>{user.role==="teacher"?"Teacher workspace →":"Explore games →"}</Link><Link className="button button-outline" href="/host">Host game →</Link>
     <button type="button" className="button button-outline" disabled={busy} onClick={()=>void signOut()}>{busy?"Signing out...":"Sign out"}</button></div>
     </div></section>}
+   {user&&<MemberLearningLab key={user.id}/>}
   </main>
 }

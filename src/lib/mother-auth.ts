@@ -119,3 +119,16 @@ export function captchaSecurity(v:unknown){
 }
 export function emailValue(v:unknown){const e=typeof v==="string"?v.trim().toLowerCase():"";return e.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?e:null}
 export function passwordValue(v:unknown,min=1){return typeof v==="string"&&v.length>=min&&v.length<=256?v:null}
+
+/** Server-only benefit check. Reuse the authenticated Mother session; never return its token. */
+export async function zokivoMemberLab(req:NextRequest){
+ const result=await findUser(req);
+ if(!result.user)return {active:false,renew:result.renew};
+ const token=result.renew?.access_token||req.cookies.get(ACCESS)?.value;
+ if(!token)return {active:false,renew:result.renew};
+ try{
+  const res=await fetch("https://vynalthai.com/api/vfc2032/entitlement?product=zokivo",{headers:{Authorization:"Bearer "+token,Accept:"application/json"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(5000)});
+  const j=await res.json();
+  return {active:res.ok&&j.success===true&&j.productKey==="zokivo"&&j.active===true&&Array.isArray(j.capabilities)&&j.capabilities.includes("learning_lab"),renew:result.renew};
+ }catch{return {active:false,renew:result.renew}}
+}
