@@ -51,7 +51,7 @@ export default function RootLayout({children}:{children:React.ReactNode}) {
    {children}
    <footer className="site-footer"><div className="footer-inner">
      <div className="footer-brand-block"><Brand inverse/><p>Play. Learn. Win.<br/>An original classroom gaming project by Vynalth AI.</p></div>
-     <nav className="footer-links" aria-label="Footer navigation"><Link href="/games">Games</Link><Link href="/how-it-works">How it works</Link><Link href="/try">Try it</Link><Link href="/play">Join a game</Link><Link href="/host">Host a game</Link></nav>
+     <nav className="footer-links" aria-label="Footer navigation"><Link href="/games">Games</Link><Link href="/how-it-works">How it works</Link><Link href="/try">Try it</Link><Link href="/play">Join a game</Link><Link href="/host">Host a game</Link><a href="https://www.linkedin.com/company/vynalthai" target="_blank" rel="noopener noreferrer">Vynalth AI LinkedIn</a><a href="https://www.crunchbase.com/organization/somnoai-digital-sleep-lab" target="_blank" rel="noopener noreferrer">Vynalth AI Crunchbase</a></nav>
      <small>© 2026 ZoKivo! · Made to play, built to learn.</small>
    </div></footer>
  </div></body></html>;

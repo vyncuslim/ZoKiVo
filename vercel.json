@@ -1,1 +1,10 @@
-{"regions":["sin1"]}
+{
+  "regions": [
+    "sin1"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "fix/vynalth-brand-identity-20261205": false
+    }
+  }
+}

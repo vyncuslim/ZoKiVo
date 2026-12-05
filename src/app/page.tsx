@@ -4,6 +4,7 @@ import { BrandMark } from "@/components/brand";
 export const metadata:Metadata={alternates:{canonical:"/"},robots:{index:true,follow:true}};
 export default function Home() {
  return <main id="main-content" className="home-v2">
+ <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({"@context":"https://schema.org","@type":"Organization","@id":"https://vynalthai.com/#organization","name":"Vynalth AI","url":"https://vynalthai.com/","slogan":"Building Intelligence. Connecting the Future.","sameAs":["https://www.linkedin.com/company/vynalthai","https://www.crunchbase.com/organization/somnoai-digital-sleep-lab","https://x.com/vynalthai"]}) }} />
  <section className="hero-section wrap home-hero" aria-labelledby="home-title">
    <div className="hero-copy">
      <div className="eyebrow"><span className="eyebrow-star">✦</span> LEARNING, BUT MAKE IT FUN</div>
